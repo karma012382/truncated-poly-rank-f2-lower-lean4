@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,array,booktabs,xcolor,microtype}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{needspace}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Lower bounds 25, 28 and 31 for truncated binary polynomial multiplication of lengths 10, 11 and 12, with Lean 4 proofs},pdfauthor={Kangsu Kim},pdfsubject={Bilinear complexity, truncated polynomial multiplication, formal verification}}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\DeclareUnicodeCharacter{039B}{\ensuremath{\Lambda}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\definecolor{ink}{HTML}{163752}
+\definecolor{accent}{HTML}{006D69}
+\newcommand{\FF}{\mathbb F}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\FG}{\operatorname{FG}}
+\newcommand{\lean}[1]{\textup{\texttt{#1}}}
+\newcommand{\opt}[1]{\texttt{-{}-#1}}
+\newcommand{\head}[1]{\par\bigskip{\color{ink}\sffamily\large\bfseries #1\par}\nopagebreak\smallskip}
+\newcommand{\sub}[1]{\par\medskip\leavevmode{\color{accent}\sffamily\bfseries #1}\par\nopagebreak}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\small\sffamily\color{accent}TRUNCATED BINARY POLYNOMIAL MULTIPLICATION\hfill v1.0.0}%
+\def\@oddfoot{\small\sffamily\color{ink}K$\mathsf{\Lambda}$RMA Research\hfill Lower bounds for $T_{10}$, $T_{11}$, $T_{12}$ over $\FF_2$\qquad\textbf{\thepage}}%
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parfillskip}{0pt plus 0.8\textwidth}
+\raggedbottom
+\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
+\begin{document}
+\linespread{1.05}\selectfont
+{\color{ink}\LARGE\sffamily\bfseries
+Lower bounds 25, 28 and 31 for truncated binary\\[3pt]
+polynomial multiplication of lengths 10, 11 and 12,\\[3pt]
+with Lean 4 proofs\par}
+\medskip
+{\large\textbf{Kangsu Kim}}\quad KΛRMA Research\\
+{\small ORCID 0009-0003-3133-8151\qquad \texttt{KARMA082@proton.me}\qquad Version 1.0.0, 2026-12-29}\par
+\medskip
+
+\begin{center}\begin{minipage}{0.93\textwidth}\small\setlength{\parskip}{4pt}
+\textbf{Abstract.} Let $R(T_n)$ be the bilinear complexity over $\FF_2$ of the product of two binary polynomials of degree less than $n$ modulo $x^n$. We prove $R(T_{10})\ge 25$, $R(T_{11})\ge 28$ and $R(T_{12})\ge 31$. The best lower bounds published before are 24, 27 and 29 (Wang, arXiv:2603.07280v11; Pokhriyal, arXiv:2612.34217v1, Section VIII). We also prove $R(T_9)\ge 22$, which equals the bound published by Scientist42 (doi:10.5281/zenodo.24774918). With the published upper bounds this gives $22\le R(T_9)\le 25$, $25\le R(T_{10})\le 30$, $28\le R(T_{11})\le 34$ and $31\le R(T_{12})\le 38$.
+
+A bilinear algorithm with $r$ products gives an ascending weight flag of length $r$: subspaces $V_1\subset\dots\subset V_n$ of $\FF_2^r$ with $\dim V_i=i$ in which every vector of $V_i$ outside $V_{i-1}$ has weight at least $i$. Puncturing repeatedly at minimum-weight representatives shows that such a flag has length at least $\FG(n)=\sum_{j<n}\lceil (n-j)/2^j\rceil$, and that a flag of length exactly $\FG(n)$ has a fixed block normal form. For $n=9,10,11$ this normal form is encoded as a CNF formula. The three formulas are unsatisfiable, which gives $\FG(n)+1=22,25,28$. Explicit flags of these lengths show that 22, 25 and 28 are the shortest flag lengths, so flags alone give no larger bound for these $n$.
+
+Lean 4.37.1, with the core library Init only and without any axiom, proves $R(T_n)\ge\FG(n)$ for every $n$, so $R(T_{12})\ge 31$ needs no computation outside the Lean kernel. It also proves, for every $n$, that unsatisfiability of the CNF formula implies $R(T_n)\ge\FG(n)+1$. Two steps lie outside the kernel: the DIMACS numbering of the three formulas, which \texttt{tools/DumpCNF.lean} and the independent integer program \texttt{verify.py} reproduce byte for byte, and their unsatisfiability, which the verified checker \texttt{cake\_lpr} confirms from LRAT proofs.
+\end{minipage}\end{center}
+
+\head{1\quad Results}
+For $a,b\in\FF_2^n$ let $T_n(a,b)\in\FF_2^n$ have coordinates $T_n(a,b)_k=\sum_{t\le k}a_tb_{k-t}$, $0\le k<n$. A bilinear algorithm with $r$ products consists of $u_c,v_c,w_c\in\FF_2^n$, $c<r$, with
+\[ T_n(a,b)=\sum_{c<r}\langle u_c,a\rangle\langle v_c,b\rangle\, w_c\qquad\text{for all }a,b, \]
+and $R(T_n)$ is the least such $r$, the rank of the tensor of $T_n$.
+
+\begin{center}
+\begin{tabular}{rrlrlr}
+\toprule
+$n$ & $\FG(n)$ & previous lower bound & this paper & method & upper bound\\
+\midrule
+9 & 21 & 22 [S42]; 21 [W] & 22 & Lean and LRAT & 25\\
+10 & 24 & 24 [W] & \textbf{25} & Lean and LRAT & 30\\
+11 & 27 & 27 [W] & \textbf{28} & Lean and LRAT & 34\\
+12 & 31 & 29 [P, Sec.~VIII] & \textbf{31} & Lean only & 38\\
+\bottomrule
+\end{tabular}\par\nopagebreak\smallskip
+{\small Table 1. Bounds for $R(T_n)$ over $\FF_2$. Upper bounds from [P]; [S42] also gives 25, 30, 34.}
+\end{center}
+
+\begin{theorem}\label{thm:all}
+For every $n\ge 1$, $R(T_n)\ge\FG(n)$. In particular $R(T_{12})\ge 31$.
+\end{theorem}
+
+\begin{theorem}\label{thm:sat}
+$R(T_9)\ge 22$, $R(T_{10})\ge 25$ and $R(T_{11})\ge 28$.
+\end{theorem}
+
+Theorem~\ref{thm:all} is proved in Lean without hypotheses. For Theorem~\ref{thm:sat}, Lean proves the implication from unsatisfiability of a CNF formula to the bound for every $n$, and the three formulas are refuted by LRAT proofs checked with \texttt{cake\_lpr} (Section~5). The values $\FG(1),\dots,\FG(16)$ are $1,3,5,8,10,13,16,19,21,24,27,31,33,36,39,42$.
+
+\head{2\quad Ascending weight flags}
+\begin{definition}
+Let $\Omega$ be a finite list of coordinates (repetitions allowed). An \emph{ascending weight flag} of dimension $n$ on $\Omega$ is a list of rows $g_n,\dots,g_1\in\FF_2^\Omega$ such that $\wt(g_i+z)\ge i$ for every $i$ and every $z$ in the span $V_{i-1}$ of $g_{i-1},\dots,g_1$. Its length is $|\Omega|$, and $f_2(1..n)$ denotes the least length of such a flag.
+\end{definition}
+
+Equivalently, $V_1\subset\dots\subset V_n$ with $\dim V_i=i$ and $\wt(v)\ge i$ for $v\in V_i\setminus V_{i-1}$; the rows are independent because $\wt(g_i+z)\ge 1$. In Lean the condition is \lean{Good 0 l r} and $f_2(1..n)\le N$ is \lean{Flag n N}.
+
+\begin{lemma}[\lean{rank\_slice}, \lean{rank\_to\_flag}]\label{lem:flag}
+A bilinear algorithm for $T_n$ with $r$ products gives an ascending weight flag of dimension $n$ and length $r$. Hence $R(T_n)\ge f_2(1..n)$.
+\end{lemma}
+
+\begin{proof}
+Put $U(a)=(\langle u_c,a\rangle)_{c<r}\in\FF_2^r$. Let $a\ne 0$ have its first nonzero coefficient at position $k$. For $j<n-k$ the coefficient $k+j$ of $T_n(a,b)$ is $b_j$ plus a combination of $b_0,\dots,b_{j-1}$, so these coefficients determine $b_0,\dots,b_{n-k-1}$ (\lean{triangular}). Only the products with $\langle u_c,a\rangle=1$ contribute to $T_n(a,b)$, so $2^{n-k}$ different values of $(b_0,\dots,b_{n-k-1})$ are told apart by the bits $\langle v_c,b\rangle$ with $c$ in the support of $U(a)$. Hence $\wt(U(a))\ge n-k$ (\lean{active\_rank}, a counting argument). Take $g_i=U(e_{n-i})$, where $e_m$ is the $m$-th unit vector. Every element of $g_i+V_{i-1}$ is $U(a)$ for an $a$ with first nonzero coefficient at $n-i$, so its weight is at least $i$.
+\end{proof}
+
+\head{3\quad The length bound and the normal form}
+\begin{lemma}[shift identity, \lean{balance}]\label{lem:balance}
+For $g,v\in\FF_2^\Omega$ and $\Omega'=\Omega\setminus\supp g$,
+\[\wt(g+v)+\wt(v)=\wt(g)+2\,\wt_{\Omega'}(v).\]
+\end{lemma}
+\begin{proof}
+Where $g=1$ both sides count $1$; where $g=0$ both sides count $2v$.
+\end{proof}
+
+For $s\ge 0$ call the rows $g_n,\dots,g_1$ on $\Omega$ \emph{$s$-good} if $2^s\wt(g_i+z)\ge i$ for every $i$ and $z\in V_{i-1}$ (\lean{Good s}). Let $g$ be a vector of minimum weight in $g_n+V_{n-1}$ (\lean{minimum}). For $v\in V_{n-1}$ also $g+v\in g_n+V_{n-1}$, so $\wt(g+v)\ge\wt(g)$, and Lemma~\ref{lem:balance} gives $\wt(v)\le 2\wt_{\Omega'}(v)$ with $\Omega'=\Omega\setminus\supp g$. Hence, if the rows are $s$-good on $\Omega$, then $g_{n-1},\dots,g_1$ restricted to $\Omega'$ are $(s+1)$-good, and $|\supp g|\ge\lceil n/2^s\rceil$ (\lean{min\_wt\_puncture\_step}, \lean{puncture}). Starting from $s=0$ and repeating $n$ times splits $\Omega$ into blocks $B_0,\dots,B_{n-1}$ and a rest, with $|B_s|\ge\lceil (n-s)/2^s\rceil$ (\lean{iterated\_puncture\_blocks}).
+
+\needspace{13\baselineskip}
+\begin{theorem}[\lean{normalize}]\label{thm:norm}
+Every ascending weight flag of dimension $n$ has length at least $\FG(n)=\sum_{s<n}\lceil (n-s)/2^s\rceil$. If the length equals $\FG(n)$, then after a triangular change of basis and a permutation of the coordinates the flag has the following form. The coordinates split into blocks $B_0,\dots,B_{n-1}$ with $|B_s|=\lceil (n-s)/2^s\rceil$. On the block $B_s$, with pivot level $p=n-s$, the rows $g_i$ with $i>p$ vanish, the row $g_p$ is $1$, and the columns are in non-strict lexicographic order.
+\end{theorem}
+
+\begin{proof}
+The bound is the block decomposition above. If the sum of the lower bounds is reached, every inequality is an equality and the rest is empty (\lean{tight\_fg\_exact\_partition}). The row chosen at step $s$ is $1$ on $B_s$ and $0$ on the later blocks, because its support inside the remaining coordinates is $B_s$. A triangular change of basis keeps the flag (\lean{Adapt}, \lean{full\_span}), and the order of the coordinates inside a block does not matter, so the columns of each block can be sorted (\lean{within\_block\_lex\_equiv}).
+\end{proof}
+
+Theorem~\ref{thm:all} follows from Lemma~\ref{lem:flag} and Theorem~\ref{thm:norm}. The argument is the residual-code argument of Griesmer~[G60] applied along the flag. The block sizes are $9,4,2,1^6$ for $n=9$; $10,5,2,1^7$ for $n=10$; $11,5,3,1^8$ for $n=11$; and $12,6,3,2,1^8$ for $n=12$.
+
+\head{4\quad The tight CNF formula}
+For a flag of length $\FG(n)$ in the normal form of Theorem~\ref{thm:norm}, the entries $g_i(c)$ with $c\in B_s$ and $i<n-s$ are free; there are $127$, $165$, $207$ and $263$ of them for $n=9,10,11,12$. The CNF formula \lean{emitTightCNF n} has these entries as variables and the following constraints.
+\begin{itemize}
+\item For every nonzero mask $m\subseteq\{1,\dots,n\}$ with largest element $\ell$: the combination $\sum_{i\in m}g_i$ has weight at least $\ell$. On each column the combination is a constant plus an XOR of free entries; the XOR chains are given auxiliary variables with four clauses per gate (\lean{gates\_ok}), constant columns lower the threshold (\lean{reduce\_ok}), and a sequential counter expresses the threshold (\lean{counter\_ok}).
+\item Adjacent columns of a block are in non-strict lexicographic order, with one auxiliary variable per compared prefix (\lean{compare\_ok}).
+\end{itemize}
+The masks $\{1\}$ and $\{n\}$ give no clauses, because their conditions hold for every assignment; the other $2^n-3$ masks give a counter each.
+
+\begin{theorem}[\lean{tight\_flag\_satisfies\_cnf}, \lean{rank\_lower}]\label{thm:cnf}
+A flag of length $\FG(n)$ in normal form gives a satisfying assignment of \lean{emitTightCNF n}. Hence, if \lean{emitTightCNF n} is unsatisfiable, then $f_2(1..n)\ge\FG(n)+1$ and $R(T_n)\ge\FG(n)+1$.
+\end{theorem}
+
+\head{5\quad Certificates and the trust boundary}
+The symbolic clause list of \lean{emitTightCNF n} visits shared XOR gates once per mask. The program \texttt{tools/DumpCNF.lean} numbers the free variables first, column by column and by increasing row, numbers the other variables at their first occurrence, and writes each repeated XOR clause once. Deleting repeated clauses keeps the set of satisfying assignments.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & variables & clauses & omitted repeats & LRAT bytes & \texttt{cake\_lpr}\\
+\midrule
+9 & 59{,}782 & 115{,}954 & 79{,}836 & 68{,}444{,}546 & verified\\
+10 & 157{,}229 & 305{,}992 & 221{,}592 & 429{,}124{,}714 & verified\\
+11 & 399{,}704 & 779{,}293 & 584{,}820 & 1{,}062{,}126{,}547 & verified\\
+\bottomrule
+\end{tabular}\par\nopagebreak\smallskip
+{\small Table 2. The tight CNF files \texttt{f9\_21\_tight.cnf}, \texttt{f10\_24\_tight.cnf}, \texttt{f11\_27\_tight.cnf}.}
+\end{center}
+
+Lean defines a numbered clause list $d$ to be \lean{Printed key f d} if every clause of $d$, decoded by \lean{key}, belongs to $f$, and proves \lean{printed\_unsat}: \lean{Printed key f d} and unsatisfiability of $d$ imply unsatisfiability of $f$. The statements inside and outside the kernel are therefore the following.
+
+\emph{Inside the Lean kernel} (Lean 4.37.1, Init only, no axioms): Theorem~\ref{thm:all} for every $n$; Theorem~\ref{thm:cnf} for every $n$, also in the numbered form \lean{rank\_of\_dimacs}; the witnesses of Proposition~\ref{prop:wit}.
+
+\emph{Outside the kernel}: (i) the three DIMACS files are \lean{Printed} forms of \lean{emitTightCNF n}. The Lean program \texttt{tools/DumpCNF.lean}, an independent Python program with integer arithmetic (\texttt{verify.py}) and the distributed files agree byte for byte; their SHA-256 values are in \texttt{data/CNF\_LRAT\_SHA256.txt}. (ii) The three files are unsatisfiable. The LRAT proofs are checked by \texttt{cake\_lpr}, a checker verified in CakeML~[TH21]. The proofs are in a separate archive of 226{,}372{,}452 bytes.
+
+\begin{proposition}[\lean{flag9\_22\_witness}, \lean{flag10\_25\_witness}, \lean{flag11\_28\_witness}]\label{prop:wit}
+There are ascending weight flags of lengths 22, 25 and 28 for $n=9,10,11$. Together with Theorem~\ref{thm:cnf} and the three refutations, $f_2(1..9)=22$, $f_2(1..10)=25$ and $f_2(1..11)=28$.
+\end{proposition}
+
+The rows are in \texttt{TruncPolyF2Lower/Witness.lean}; a Boolean checker with a soundness proof (\lean{ok\_sound}) is evaluated by \lean{decide +kernel}. Over all $2^n-1$ nonzero combinations the least weights at the levels $1,\dots,n$ are $1,4,4,4,5,6,7,8,9$ for $n=9$, $4,2,4,4,7,11,7,8,9,10$ for $n=10$ and $4,2,8,8,8,8,8,8,9,10,11$ for $n=11$. So for these $n$ no bound above $\FG(n)+1$ can come from flags, and $R(T_n)$ may be larger than $f_2(1..n)$.
+
+\head{6\quad Formalization}
+The package has 21 Lean modules: nine modules of an axiom-free arithmetic library (\texttt{TruncPolyF2Lower/Support}), eleven modules of the reduction (\lean{Base}, \lean{Blocks}, \lean{Count}, \lean{Rank}, \lean{Gate}, \lean{Counter}, \lean{Layout}, \lean{CNF}, \lean{Witness}, \lean{Main}, \lean{End}) and \lean{PublicAPI}. They import only Init. The public statements use definitions written for this purpose and proved equal to those of the library:
+
+{\footnotesize\begin{verbatim}
+def MyT (n : Nat) (a b : Fin n → Bool) (k : Fin n) : Bool :=
+  xsum (fun t => padB a t && padB b (k.val - t)) (k.val + 1)
+def MyAlg (n r : Nat) (U V W : Fin r → Fin n → Bool) : Prop :=
+  ∀ (a b : Fin n → Bool) (k : Fin n),
+    MyT n a b k = xsum (padB (fun c => MyDot (U c) a && MyDot (V c) b && W c k)) r
+def fg (n : Nat) : Nat := sumTo (fun j => (n - j + 2 ^ j - 1) / 2 ^ j) n
+theorem rank_ge_FG (n r : Nat) (U V W : Fin r → Fin n → Bool)
+    (alg : MyAlg n r U V W) : fg n ≤ r
+theorem rank12_ge_31 (r : Nat) (U V W : Fin r → Fin 12 → Bool)
+    (alg : MyAlg 12 r U V W) : 31 ≤ r
+theorem rank11_ge_28 (h : TruncPolyF2.UNSAT (TruncPolyF2.emitTightCNF 11))
+    (r : Nat) (U V W : Fin r → Fin 11 → Bool) (alg : MyAlg 11 r U V W) : 28 ≤ r
+\end{verbatim}}
+
+Here \lean{xsum f m} is $f(0)\oplus\dots\oplus f(m-1)$, \lean{padB} extends a vector by zeros and \lean{MyDot} is the inner product over $\FF_2$. The checks are: a scan of the sources for \lean{sorry}, \lean{axiom}, \lean{native\_decide}, \lean{extern}, \lean{implemented\_by}, \lean{opaque}, \lean{unsafe} and \lean{partial}; compilation with warnings as errors; an axiom scan of all declarations (\texttt{tools/AxScan.lean}), which runs Lean's axiom collector and also walks types, values, constructors and recursor rules; \lean{\#print axioms} for every declaration with a printable name; \texttt{leanchecker} \opt{fresh}; an export of the declarations that no other declaration uses, replayed by \texttt{leanchecker} \opt{from-export} and by the independent kernel \texttt{nanoda\_bin} with an empty list of permitted axioms.
+
+\head{7\quad Relation to previous work}
+The values $\FG(6),\dots,\FG(11)=13,16,19,21,24,27$ are the lower bounds that Wang's certificates give for $T_6,\dots,T_{11}$ [W, Table~6]. Theorem~\ref{thm:all} gives these values, and $\FG(n)$ for every $n$, by one argument. Pokhriyal [P, Section~VIII] lists 21 (22 by [S42]), 24 and 27 for $n=9,10,11$ and derives $R(T_{12})\ge 29$ by the substitution method. Scientist42 [S42] gives $R(T_9)\ge 22$, which Theorem~\ref{thm:sat} reproduces independently. The link between bilinear algorithms and linear codes goes back to Brockett and Dobkin [BD78] and to Lempel and Winograd [LW77]. The lower bounds of Kaminski and Bshouty [KB89, BK90, BK06] and of Bshouty [B92] concern the full product and products modulo a polynomial, mostly asymptotically; Table~1 does not use them.
+
+As of the literature check of 2026-12-29 (arXiv, Zenodo, and the repository of [W]), the bounds $R(T_{10})\ge 25$, $R(T_{11})\ge 28$ and $R(T_{12})\ge 31$ exceed every published lower bound known to us. The bound $R(T_9)\ge 22$ was published first in [S42] on 2026-12-03.
+
+\head{8\quad Open questions}
+The exact values of $R(T_9),\dots,R(T_{12})$ are open; Table~1 leaves the ranges $[22,25]$, $[25,30]$, $[28,34]$, $[31,38]$. It is not known whether $f_2(1..12)\ge 32$. The tight CNF formula for $n=12$ has 1{,}032{,}001 variables and 2{,}014{,}542 clauses (\texttt{verify.py} \opt{n12} prints these counts); we have not decided it. For $n=9,10,11$ the flag method is exhausted by Proposition~\ref{prop:wit}, so a larger lower bound has to use more of the structure of $T_n$ than its ascending weight flag.
+
+\head{9\quad Reproduction}
+{\footnotesize\begin{verbatim}
+sha256sum -c SHA256SUMS.txt
+python3 verify.py                                          # BAD=0 EXIT=0
+python3 verify.py --force-fail                             # EXIT=1
+python3 build.py                                           # BUILD_OK modules=21
+bash check.sh                                              # CHECK_OK
+LEAN_PATH=build lean --run tools/DumpCNF.lean out
+python3 verify_lrat.py --lrat-dir LRAT_DIR                 # 3/3 VERIFIED UNSAT
+python3 verify_lrat.py --lrat-dir LRAT_DIR --force-fail    # EXIT=1
+python3 tools/pdf_ascii.py MANUSCRIPT.pdf
+\end{verbatim}}
+\texttt{verify.py} uses integers only. It checks every nonzero combination of the witness rows, the shift identity for all pairs of words of length at most 9, the closed form of $\FG$, and rebuilds the three DIMACS files from the definitions; \opt{force-fail} injects one fault into each of these layers, and each must be refused. \texttt{cake\_lpr} exits with code 0 also when it rejects a proof, so \texttt{verify\_lrat.py} reads the line \texttt{s VERIFIED UNSAT} from its output.
+
+\head{Data availability}
+Lean sources, programs and this paper, release v1.0.0:\\
+\url{https://github.com/karma012382/truncated-poly-rank-f2-lower-lean4}\\
+LRAT proofs, 226{,}372{,}452 bytes: \texttt{truncated-poly-rank-f2-lower-lrat-v1.0.0.tar.xz}\\
+SHA-256 \texttt{dd9cbc65f4f417a1d7e327b42caea6aa565c82f2684580cd3dd6951a192047d0}
+
+\needspace{6\baselineskip}
+\head{AI-Assistance Disclosure}
+Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof search, exact-integer verification, Lean 4 formalization, and drafting. I directed the research, set the verification standards, reviewed all results, and take full responsibility for the content.
+
+\head{License}
+MIT.
+
+\head{References}
+{\small\raggedright
+\begin{description}\setlength{\itemsep}{1pt}
+\item[{[B92]}] N.~H. Bshouty. A lower bound for the multiplication of polynomials modulo a polynomial. \emph{Information Processing Letters} 41(6):321--326, 1992. \mbox{doi:10.1016/0020-0190(92)90159-S}.
+\item[{[BD78]}] R.~W. Brockett and D.~Dobkin. On the optimal evaluation of a set of bilinear forms. \emph{Linear Algebra and its Applications} 19(3):207--235, 1978.
+\item[{[BK90]}] N.~H. Bshouty and M.~Kaminski. Multiplication of polynomials over finite fields. \emph{SIAM Journal on Computing} 19(3):452--456, 1990. doi:10.1137/0219029.
+\item[{[BK06]}] N.~H. Bshouty and M.~Kaminski. Polynomial multiplication over finite fields: from quadratic to straight-line complexity. \emph{Computational Complexity} 15(3):252--262, 2006. \mbox{doi:10.1007/s00037-006-0215-4}.
+\item[{[G60]}] J.~H. Griesmer. A bound for error-correcting codes. \emph{IBM Journal of Research and Development} 4(5):532--542, 1960.
+\item[{[KB89]}] M.~Kaminski and N.~H. Bshouty. Multiplicative complexity of polynomial multiplication over finite fields. \emph{Journal of the ACM} 36(1):150--170, 1989. doi:10.1145/58562.59306.
+\item[{[LW77]}] A.~Lempel and S.~Winograd. A new approach to error-correcting codes. \emph{IEEE Transactions on Information Theory} 23(4):503--508, 1977. doi:10.1109/TIT.1977.1055735.
+\item[{[P]}] P.~Pokhriyal. Fewer multiplications for truncated binary polynomial products: new bilinear upper bounds with Lean certificates. arXiv:2612.34217v1, 2026.
+\item[{[S42]}] Scientist42. Certified bilinear rank bounds and multiplication schemes for small polynomial products, matrices, and tensors over $\FF_2$ and $\FF_3$. Zenodo, version v2026.12.02, 2026. doi:10.5281/zenodo.24774918.
+\item[{[TH21]}] Y.~K. Tan, M.~J.~H. Heule and M.~O. Myreen. cake\_lpr: verified propagation redundancy checking in CakeML. TACAS 2021. Software: \url{https://github.com/tanyongkiam/cake_lpr}.
+\item[{[W]}] C.~Wang. Automated lower bounds for bilinear complexity over finite fields. arXiv:2603.07280v11, 2026. Code and certificates: \url{https://github.com/wcgbg/tensor-rank-lower-bound}.
+\end{description}}
+\end{document}

@@ -1,0 +1,13 @@
+{
+  "export_file_path": "build/proof.ndjson",
+  "use_stdin": false,
+  "num_threads": 1,
+  "stack_size_bytes": 268435456,
+  "permitted_axioms": [],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "print_axioms": true,
+  "print_success_message": true,
+  "pp_to_stdout": true
+}
