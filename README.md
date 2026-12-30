@@ -63,7 +63,7 @@ All in [TruncPolyF2Lower/PublicAPI.lean](TruncPolyF2Lower/PublicAPI.lean), names
 | Witnesses | `Witness` | Rows `w9`, `w10`, `w11` checked by a verified Boolean checker (`ok_sound`) and `decide +kernel`. |
 | Public statements | `PublicAPI` | Textbook definitions and the equality `FG_eq_fg`. |
 
-The nine modules in `TruncPolyF2Lower/Support/` are an axiom-free arithmetic library (reflective checkers `nring` and `lin`, integer laws, finite sums, division and powers). They also contain results on (+,×)-chains that the reduction does not use.
+The nine modules in `TruncPolyF2Lower/Support/` are an axiom-free arithmetic library (reflective checkers `nring` and `lin`, integer laws, finite sums, division and powers).
 
 ## The CNF files
 
@@ -83,7 +83,7 @@ Requirements: Python 3.8 or later; Lean 4.37.1 (elan reads `lean-toolchain`); ba
 sha256sum -c SHA256SUMS.txt                     # all files of the archive
 python3 verify.py                               # integers only; BAD=0 EXIT=0 (about 10 s)
 python3 verify.py --force-fail                  # one fault per layer is refused; EXIT=1
-python3 verify.py --n12                         # size of the tight CNF for n = 12 (not decided)
+python3 verify.py --n12                         # size of the tight CNF for n = 12
 python3 build.py                                # 21 modules, source scan, AxScan, #print axioms; BUILD_OK
 bash check.sh                                   # leanchecker --fresh, export, --from-export, nanoda; CHECK_OK
 LEAN_PATH=build lean --run tools/DumpCNF.lean out    # writes the three CNFs (about 7 minutes)
@@ -98,7 +98,7 @@ python3 tools/pdf_ascii.py MANUSCRIPT.pdf       # the commands in the PDF are pl
 
 ## Open questions
 
-The exact values of R(T₉), …, R(T₁₂) are open. It is not known whether f₂(1..12) ≥ 32; the tight CNF for n = 12 has 1,032,001 variables and 2,014,542 clauses and has not been decided. For n = 9, 10, 11 the witnesses show that ascending weight flags give no bound above FG(n) + 1, so a larger lower bound has to use more of the structure of T_n.
+The exact values of R(T₉), …, R(T₁₂) are open. It is not known whether f₂(1..12) ≥ 32; the tight CNF for n = 12 has 1,032,001 variables and 2,014,542 clauses. For n = 9, 10, 11 the witnesses show that ascending weight flags give no bound above FG(n) + 1, so a larger lower bound has to use more of the structure of T_n.
 
 ## Certificate archive
 
@@ -121,13 +121,13 @@ The LRAT proofs are distributed separately as `truncated-poly-rank-f2-lower-lrat
 
 ## Relation to previous work
 
-Wang's certificates (arXiv:2603.07280v11, Table 6) give R(T_n) ≥ 13, 16, 19, 21, 24, 27 for n = 6, …, 11, the values FG(6), …, FG(11). Pokhriyal (arXiv:2612.34217v1, Section VIII) lists 21 (22 by Scientist42), 24 and 27 for n = 9, 10, 11 and derives R(T₁₂) ≥ 29 by the substitution method. Scientist42 (doi:10.5281/zenodo.24774918, version v2026.12.02) gives R(T₉) ≥ 22. The link between bilinear algorithms and linear codes goes back to Brockett and Dobkin and to Lempel and Winograd; the length bound applies the residual-code argument of Griesmer along the flag. The lower bounds of Kaminski and Bshouty (1989, 1990, 2006) and of Bshouty (1992) concern the full product and products modulo a polynomial, mostly asymptotically; Table 1 does not use them.
+Wang's certificates (arXiv:2603.07280v11, Table 6) give R(T_n) ≥ 13, 16, 19, 21, 24, 27 for n = 6, …, 11, the values FG(6), …, FG(11). Pokhriyal (arXiv:2612.34217v1, Section VIII) lists 21 (22 by Scientist42), 24 and 27 for n = 9, 10, 11 and derives R(T₁₂) ≥ 29 by the substitution method. Scientist42 (doi:10.5281/zenodo.24774918, version v2026.12.02) gives R(T₉) ≥ 22. The link between bilinear algorithms and linear codes goes back to Brockett and Dobkin and to Lempel and Winograd; the length bound applies the residual-code argument of Griesmer along the flag. The lower bounds of Kaminski and Bshouty (1989, 1990, 2006) and of Bshouty (1992) concern the full product and products modulo a polynomial, mostly asymptotically.
 
-As of the literature check of 2026-12-29 (arXiv, Zenodo, and the GitHub repository of Wang's code), R(T₁₀) ≥ 25, R(T₁₁) ≥ 28 and R(T₁₂) ≥ 31 exceed every published lower bound known to us. R(T₉) ≥ 22 was published first by Scientist42 on 2026-12-03; this package gives an independent proof.
+To our knowledge, R(T₁₀) ≥ 25, R(T₁₁) ≥ 28 and R(T₁₂) ≥ 31 exceed every published lower bound. R(T₉) ≥ 22 was published first by Scientist42 on 2026-12-03; this package gives an independent proof.
 
 ## Citation
 
-KΛRMA Research (Kangsu Kim). *Lower bounds 25, 28 and 31 for truncated binary polynomial multiplication of lengths 10, 11 and 12, with Lean 4 proofs*, version 1.0.0, 2026-12-29. https://github.com/karma012382/truncated-poly-rank-f2-lower-lean4. See [CITATION.cff](CITATION.cff). The Zenodo DOI is added on deposit.
+KΛRMA Research (Kangsu Kim). *Lower bounds 25, 28 and 31 for truncated binary polynomial multiplication of lengths 10, 11 and 12, with Lean 4 proofs*, version 1.0.0, 2026-12-29. https://github.com/karma012382/truncated-poly-rank-f2-lower-lean4. See [CITATION.cff](CITATION.cff). DOI: [10.5281/zenodo.25735067](https://doi.org/10.5281/zenodo.25735067).
 
 ## AI-Assistance Disclosure
 
