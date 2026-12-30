@@ -131,3 +131,5 @@ Large language models (Claude Opus, Gemini, and GPT/Codex) were used in proof se
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+If you build on these results, please cite this release and let us know: https://thebenchmarque.com/karma-research#krForm
