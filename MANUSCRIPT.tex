@@ -29,7 +29,7 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \makeatletter
-\def\ps@paper{\def\@oddhead{\small\sffamily\color{accent}TRUNCATED BINARY POLYNOMIAL MULTIPLICATION\hfill v1.0.0}%
+\def\ps@paper{\def\@oddhead{\small\sffamily\color{accent}TRUNCATED BINARY POLYNOMIAL MULTIPLICATION\hfill v1.0.1}%
 \def\@oddfoot{\small\sffamily\color{ink}K$\mathsf{\Lambda}$RMA Research\hfill Lower bounds for $T_{10}$, $T_{11}$, $T_{12}$ over $\FF_2$\qquad\textbf{\thepage}}%
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
@@ -48,7 +48,7 @@ polynomial multiplication of lengths 10, 11 and 12,\\[3pt]
 with Lean 4 proofs\par}
 \medskip
 {\large\textbf{Kangsu Kim}}\quad KΛRMA Research\\
-{\small ORCID 0009-0003-3133-8151\qquad \texttt{KARMA082@proton.me}\qquad Version 1.0.0, 2026-12-29}\par
+{\small ORCID 0009-0003-3133-8151\qquad \texttt{KARMA082@proton.me}\qquad Version 1.0.1, 2026-12-30}\par
 \medskip
 
 \begin{center}\begin{minipage}{0.93\textwidth}\small\setlength{\parskip}{4pt}
@@ -56,7 +56,7 @@ with Lean 4 proofs\par}
 
 A bilinear algorithm with $r$ products gives an ascending weight flag of length $r$: subspaces $V_1\subset\dots\subset V_n$ of $\FF_2^r$ with $\dim V_i=i$ in which every vector of $V_i$ outside $V_{i-1}$ has weight at least $i$. Puncturing repeatedly at minimum-weight representatives shows that such a flag has length at least $\FG(n)=\sum_{j<n}\lceil (n-j)/2^j\rceil$, and that a flag of length exactly $\FG(n)$ has a fixed block normal form. For $n=9,10,11$ this normal form is encoded as a CNF formula. The three formulas are unsatisfiable, which gives $\FG(n)+1=22,25,28$. Explicit flags of these lengths show that 22, 25 and 28 are the shortest flag lengths, so flags alone give no larger bound for these $n$.
 
-Lean 4.37.1, with the core library Init only and without any axiom, proves $R(T_n)\ge\FG(n)$ for every $n$, so $R(T_{12})\ge 31$ needs no computation outside the Lean kernel. It also proves, for every $n$, that unsatisfiability of the CNF formula implies $R(T_n)\ge\FG(n)+1$. Two steps lie outside the kernel: the DIMACS numbering of the three formulas, which \texttt{tools/DumpCNF.lean} and the independent integer program \texttt{verify.py} reproduce byte for byte, and their unsatisfiability, which the verified checker \texttt{cake\_lpr} confirms from LRAT proofs.
+Lean 4 proves $R(T_n)\ge\FG(n)$ for every $n$, including the bound $R(T_{12})\ge31$. It also proves that unsatisfiability of the formula for a given $n$ implies $R(T_n)\ge\FG(n)+1$. For $n=9,10,11$, the programs in Section~5 encode the formulas in DIMACS format and \texttt{cake\_lpr} verifies the corresponding LRAT proofs.
 \end{minipage}\end{center}
 
 \head{1\quad Results}
@@ -86,7 +86,9 @@ For every $n\ge 1$, $R(T_n)\ge\FG(n)$. In particular $R(T_{12})\ge 31$.
 $R(T_9)\ge 22$, $R(T_{10})\ge 25$ and $R(T_{11})\ge 28$.
 \end{theorem}
 
-Theorem~\ref{thm:all} is proved in Lean without hypotheses. For Theorem~\ref{thm:sat}, Lean proves the implication from unsatisfiability of a CNF formula to the bound for every $n$, and the three formulas are refuted by LRAT proofs checked with \texttt{cake\_lpr} (Section~5). The values $\FG(1),\dots,\FG(16)$ are $1,3,5,8,10,13,16,19,21,24,27,31,33,36,39,42$.
+The values $\FG(1),\dots,\FG(16)$ are $1,3,5,8,10,13,16,19,21,24,27,31,33,36,39,42$.
+
+Theorem~\ref{thm:all} follows by puncturing an ascending weight flag. Equality forces the block structure of Section~3. Theorem~\ref{thm:sat} follows by encoding this structure in a CNF formula and ruling out a flag of length $\FG(n)$ in each of the three cases. The explicit flags of Section~5 attain the resulting bounds on flag length.
 
 \head{2\quad Ascending weight flags}
 \begin{definition}
@@ -137,7 +139,7 @@ The masks $\{1\}$ and $\{n\}$ give no clauses, because their conditions hold for
 A flag of length $\FG(n)$ in normal form gives a satisfying assignment of \lean{emitTightCNF n}. Hence, if \lean{emitTightCNF n} is unsatisfiable, then $f_2(1..n)\ge\FG(n)+1$ and $R(T_n)\ge\FG(n)+1$.
 \end{theorem}
 
-\head{5\quad Certificates and the trust boundary}
+\head{5\quad Certificates and verification}
 The symbolic clause list of \lean{emitTightCNF n} visits shared XOR gates once per mask. The program \texttt{tools/DumpCNF.lean} numbers the free variables first, column by column and by increasing row, numbers the other variables at their first occurrence, and writes each repeated XOR clause once. Deleting repeated clauses keeps the set of satisfying assignments.
 
 \begin{center}
@@ -153,11 +155,9 @@ $n$ & variables & clauses & omitted repeats & LRAT bytes & \texttt{cake\_lpr}\\
 {\small Table 2. The tight CNF files \texttt{f9\_21\_tight.cnf}, \texttt{f10\_24\_tight.cnf}, \texttt{f11\_27\_tight.cnf}.}
 \end{center}
 
-Lean defines a numbered clause list $d$ to be \lean{Printed key f d} if every clause of $d$, decoded by \lean{key}, belongs to $f$, and proves \lean{printed\_unsat}: \lean{Printed key f d} and unsatisfiability of $d$ imply unsatisfiability of $f$. The statements inside and outside the kernel are therefore the following.
+Lean defines a numbered clause list $d$ to be \lean{Printed key f d} if every clause of $d$, decoded by \lean{key}, belongs to $f$, and proves \lean{printed\_unsat}: \lean{Printed key f d} and unsatisfiability of $d$ imply unsatisfiability of $f$.
 
-\emph{Inside the Lean kernel} (Lean 4.37.1, Init only, no axioms): Theorem~\ref{thm:all} for every $n$; Theorem~\ref{thm:cnf} for every $n$, also in the numbered form \lean{rank\_of\_dimacs}; the witnesses of Proposition~\ref{prop:wit}.
-
-\emph{Outside the kernel}: (i) the three DIMACS files are \lean{Printed} forms of \lean{emitTightCNF n}. The Lean program \texttt{tools/DumpCNF.lean}, an independent Python program with integer arithmetic (\texttt{verify.py}) and the distributed files agree byte for byte; their SHA-256 values are in \texttt{data/CNF\_LRAT\_SHA256.txt}. (ii) The three files are unsatisfiable. The LRAT proofs are checked by \texttt{cake\_lpr}, a checker verified in CakeML~[TH21]. The proofs are in a separate archive of 226{,}372{,}452 bytes.
+Lean 4.37.1 proves Theorems~\ref{thm:all} and~\ref{thm:cnf}, the numbered implication \lean{rank\_of\_dimacs} and the witnesses of Proposition~\ref{prop:wit} using Init without axioms. Two steps are checked outside the Lean kernel. \texttt{tools/DumpCNF.lean} and \texttt{verify.py} regenerate the three DIMACS files exactly, so they are \lean{Printed} forms of \lean{emitTightCNF n}; their hashes appear in \texttt{data/CNF\_LRAT\_SHA256.txt}. The CakeML-verified checker \texttt{cake\_lpr}~[TH21] verifies the corresponding LRAT proofs.
 
 \begin{proposition}[\lean{flag9\_22\_witness}, \lean{flag10\_25\_witness}, \lean{flag11\_28\_witness}]\label{prop:wit}
 There are ascending weight flags of lengths 22, 25 and 28 for $n=9,10,11$. Together with Theorem~\ref{thm:cnf} and the three refutations, $f_2(1..9)=22$, $f_2(1..10)=25$ and $f_2(1..11)=28$.
@@ -183,15 +183,15 @@ theorem rank11_ge_28 (h : TruncPolyF2.UNSAT (TruncPolyF2.emitTightCNF 11))
     (r : Nat) (U V W : Fin r → Fin 11 → Bool) (alg : MyAlg 11 r U V W) : 28 ≤ r
 \end{verbatim}}
 
-Here \lean{xsum f m} is $f(0)\oplus\dots\oplus f(m-1)$, \lean{padB} extends a vector by zeros and \lean{MyDot} is the inner product over $\FF_2$. The checks are: a scan of the sources for \lean{sorry}, \lean{axiom}, \lean{native\_decide}, \lean{extern}, \lean{implemented\_by}, \lean{opaque}, \lean{unsafe} and \lean{partial}; compilation with warnings as errors; an axiom scan of all declarations (\texttt{tools/AxScan.lean}), which runs Lean's axiom collector and also walks types, values, constructors and recursor rules; \lean{\#print axioms} for every declaration with a printable name; \texttt{leanchecker} \opt{fresh}; an export of the declarations that no other declaration uses, replayed by \texttt{leanchecker} \opt{from-export} and by the independent kernel \texttt{nanoda\_bin} with an empty list of permitted axioms.
+Here \lean{xsum f m} is $f(0)\oplus\dots\oplus f(m-1)$, \lean{padB} extends a vector by zeros and \lean{MyDot} is the inner product over $\FF_2$. The axiom scan in \texttt{tools/AxScan.lean} covers all declarations. Use \texttt{leanchecker} \opt{fresh} for the modules and \texttt{leanchecker} \opt{from-export} or \texttt{nanoda\_bin} for the export.
 
 \head{7\quad Relation to previous work}
-The values $\FG(6),\dots,\FG(11)=13,16,19,21,24,27$ are the lower bounds that Wang's certificates give for $T_6,\dots,T_{11}$ [W, Table~6]. Theorem~\ref{thm:all} gives these values, and $\FG(n)$ for every $n$, by one argument. Pokhriyal [P, Section~VIII] lists 21 (22 by [S42]), 24 and 27 for $n=9,10,11$ and derives $R(T_{12})\ge 29$ by the substitution method. Scientist42 [S42] gives $R(T_9)\ge 22$, which Theorem~\ref{thm:sat} reproduces independently. The link between bilinear algorithms and linear codes goes back to Brockett and Dobkin [BD78] and to Lempel and Winograd [LW77]. The lower bounds of Kaminski and Bshouty [KB89, BK90, BK06] and of Bshouty [B92] concern the full product and products modulo a polynomial, mostly asymptotically; Table~1 does not use them.
+The values $\FG(6),\dots,\FG(11)=13,16,19,21,24,27$ are the lower bounds that Wang's certificates give for $T_6,\dots,T_{11}$ [W, Table~6]. Theorem~\ref{thm:all} gives these values, and $\FG(n)$ for every $n$, by one argument. Pokhriyal [P, Section~VIII] lists 21 (22 by [S42]), 24 and 27 for $n=9,10,11$ and derives $R(T_{12})\ge 29$ by the substitution method. Scientist42 [S42] first published $R(T_9)\ge 22$ on 2026-12-03. The link between bilinear algorithms and linear codes goes back to Brockett and Dobkin [BD78] and to Lempel and Winograd [LW77]. The lower bounds of Kaminski and Bshouty [KB89, BK90, BK06] and of Bshouty [B92] concern the full product and products modulo a polynomial, mostly asymptotically.
 
-As of the literature check of 2026-12-29 (arXiv, Zenodo, and the repository of [W]), the bounds $R(T_{10})\ge 25$, $R(T_{11})\ge 28$ and $R(T_{12})\ge 31$ exceed every published lower bound known to us. The bound $R(T_9)\ge 22$ was published first in [S42] on 2026-12-03.
+To our knowledge, $R(T_{10})\ge 25$, $R(T_{11})\ge 28$ and $R(T_{12})\ge 31$ exceed every previously published lower bound.
 
 \head{8\quad Open questions}
-The exact values of $R(T_9),\dots,R(T_{12})$ are open; Table~1 leaves the ranges $[22,25]$, $[25,30]$, $[28,34]$, $[31,38]$. It is not known whether $f_2(1..12)\ge 32$. The tight CNF formula for $n=12$ has 1{,}032{,}001 variables and 2{,}014{,}542 clauses (\texttt{verify.py} \opt{n12} prints these counts); we have not decided it. For $n=9,10,11$ the flag method is exhausted by Proposition~\ref{prop:wit}, so a larger lower bound has to use more of the structure of $T_n$ than its ascending weight flag.
+The exact values of $R(T_9),\dots,R(T_{12})$ are open; Table~1 leaves the ranges $[22,25]$, $[25,30]$, $[28,34]$, $[31,38]$. Does $f_2(1..12)\ge 32$ hold? The tight CNF formula for $n=12$ has 1{,}032{,}001 variables and 2{,}014{,}542 clauses (\texttt{verify.py} \opt{n12} prints these counts). For $n=9,10,11$ the flag method is exhausted by Proposition~\ref{prop:wit}, so a larger lower bound has to use more of the structure of $T_n$ than its ascending weight flag.
 
 \head{9\quad Reproduction}
 {\footnotesize\begin{verbatim}
@@ -208,7 +208,7 @@ python3 tools/pdf_ascii.py MANUSCRIPT.pdf
 \texttt{verify.py} uses integers only. It checks every nonzero combination of the witness rows, the shift identity for all pairs of words of length at most 9, the closed form of $\FG$, and rebuilds the three DIMACS files from the definitions; \opt{force-fail} injects one fault into each of these layers, and each must be refused. \texttt{cake\_lpr} exits with code 0 also when it rejects a proof, so \texttt{verify\_lrat.py} reads the line \texttt{s VERIFIED UNSAT} from its output.
 
 \head{Data availability}
-Lean sources, programs and this paper, release v1.0.0:\\
+Lean sources, programs and this paper, release v1.0.1:\\
 \url{https://github.com/karma012382/truncated-poly-rank-f2-lower-lean4}\\
 LRAT proofs, 226{,}372{,}452 bytes: \texttt{truncated-poly-rank-f2-lower-lrat-v1.0.0.tar.xz}\\
 SHA-256 \texttt{dd9cbc65f4f417a1d7e327b42caea6aa565c82f2684580cd3dd6951a192047d0}

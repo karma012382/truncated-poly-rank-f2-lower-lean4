@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "Please cite this software when using the bounds, the CNF formulas, the certificates or the formal proofs."
 title: "Lower bounds 25, 28 and 31 for truncated binary polynomial multiplication of lengths 10, 11 and 12, with Lean 4 proofs"
 type: software
-version: "1.0.0"
-date-released: "2026-12-29"
+version: "1.0.1"
+date-released: "2026-12-30"
 repository-code: "https://github.com/karma012382/truncated-poly-rank-f2-lower-lean4"
 license: MIT
 authors:
@@ -12,7 +12,7 @@ authors:
     affiliation: "KΛRMA Research"
     orcid: "https://orcid.org/0009-0003-3133-8151"
     email: KARMA082@proton.me
-abstract: "Let R(T_n) be the bilinear complexity over F₂ of the product of two binary polynomials of degree less than n modulo x^n. We prove R(T₁₀) ≥ 25, R(T₁₁) ≥ 28 and R(T₁₂) ≥ 31. The best lower bounds published before are 24, 27 and 29 (Wang, arXiv:2603.07280v11; Pokhriyal, arXiv:2612.34217v1, Section VIII). We also prove R(T₉) ≥ 22, which equals the bound published by Scientist42 (doi:10.5281/zenodo.24774918). With the published upper bounds this gives 22 ≤ R(T₉) ≤ 25, 25 ≤ R(T₁₀) ≤ 30, 28 ≤ R(T₁₁) ≤ 34 and 31 ≤ R(T₁₂) ≤ 38. A bilinear algorithm with r products gives an ascending weight flag of length r: subspaces V₁ ⊂ … ⊂ V_n of F₂^r with dim V_i = i in which every vector of V_i outside V_{i−1} has weight at least i. Puncturing repeatedly at minimum-weight representatives shows that such a flag has length at least FG(n) = Σ_{j<n} ⌈(n−j)/2^j⌉, and that a flag of length exactly FG(n) has a fixed block normal form. For n = 9, 10, 11 this normal form is encoded as a CNF formula. The three formulas are unsatisfiable, which gives FG(n) + 1 = 22, 25, 28. Explicit flags of these lengths show that 22, 25 and 28 are the shortest flag lengths, so flags alone give no larger bound for these n. Lean 4.37.1, with the core library Init only and without any axiom, proves R(T_n) ≥ FG(n) for every n, so R(T₁₂) ≥ 31 needs no computation outside the Lean kernel. It also proves, for every n, that unsatisfiability of the CNF formula implies R(T_n) ≥ FG(n) + 1. Two steps lie outside the kernel: the DIMACS numbering of the three formulas, which tools/DumpCNF.lean and the independent integer program verify.py reproduce byte for byte, and their unsatisfiability, which the verified checker cake_lpr confirms from LRAT proofs."
+abstract: "Let R(T_n) be the bilinear complexity over F₂ of the product of two binary polynomials of degree less than n modulo x^n. We prove R(T₁₀) ≥ 25, R(T₁₁) ≥ 28 and R(T₁₂) ≥ 31. The best lower bounds published before are 24, 27 and 29 (Wang, arXiv:2603.07280v11; Pokhriyal, arXiv:2612.34217v1, Section VIII). We also prove R(T₉) ≥ 22, which equals the bound published by Scientist42 (doi:10.5281/zenodo.24774918). With the published upper bounds this gives 22 ≤ R(T₉) ≤ 25, 25 ≤ R(T₁₀) ≤ 30, 28 ≤ R(T₁₁) ≤ 34 and 31 ≤ R(T₁₂) ≤ 38. A bilinear algorithm with r products gives an ascending weight flag of length r: subspaces V₁ ⊂ … ⊂ V_n of F₂^r with dim V_i = i in which every vector of V_i outside V_{i−1} has weight at least i. Puncturing repeatedly at minimum-weight representatives shows that such a flag has length at least FG(n) = Σ_{j<n} ⌈(n−j)/2^j⌉, and that a flag of length exactly FG(n) has a fixed block normal form. For n = 9, 10, 11 this normal form is encoded as a CNF formula. The three formulas are unsatisfiable, which gives FG(n) + 1 = 22, 25, 28. Explicit flags of these lengths show that 22, 25 and 28 are the shortest flag lengths. Lean 4.37.1 proves R(T_n) ≥ FG(n) and the implication from CNF unsatisfiability to R(T_n) ≥ FG(n) + 1 for every n. For n = 9, 10 and 11, tools/DumpCNF.lean and verify.py supply the DIMACS encoding and cake_lpr verifies the LRAT proofs."
 keywords:
   - "bilinear complexity"
   - "tensor rank"
